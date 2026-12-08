@@ -107,12 +107,13 @@ fun EasyReaderApp() {
                 }
                 results = found
                 statusText = if (found.isEmpty()) {
-                    "Ничего не найдено. Попробуйте другое слово."
+                    "Ничего не найдено с текстом (.txt). Попробуйте другое слово."
                 } else {
                     "Найдено книг: ${found.size}. Нажмите на книгу, чтобы открыть."
                 }
-            } catch (_: Exception) {
-                statusText = "Ошибка поиска. Проверьте интернет на телефоне."
+            } catch (e: Exception) {
+                val reason = e.localizedMessage ?: e.javaClass.simpleName
+                statusText = "Сбой запроса: $reason"
             } finally {
                 isLoading = false
             }
@@ -142,8 +143,9 @@ fun EasyReaderApp() {
                 }
                 prefs.edit().putInt("scroll_pos", 0).apply()
                 openCachedBook(book.id, book.title)
-            } catch (_: Exception) {
-                statusText = "Не удалось загрузить текст книги. Попробуйте другую."
+            } catch (e: Exception) {
+                val reason = e.localizedMessage ?: e.javaClass.simpleName
+                statusText = "Не удалось открыть книгу: $reason"
             } finally {
                 isLoading = false
             }
@@ -448,7 +450,7 @@ private fun fetchUrlText(urlString: String): String {
             connectTimeout = 15000
             readTimeout = 20000
             instanceFollowRedirects = false
-            setRequestProperty("User-Agent", "EasyReaderApp/1.0")
+            setRequestProperty("User-Agent", "Mozilla/5.0 (Android) EasyReaderApp/1.0")
         }
         try {
             val code = conn.responseCode
